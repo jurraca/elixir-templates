@@ -37,11 +37,13 @@
   in {
     packages = forAllSystems (system: let
       pkgs = nixpkgsFor system;
-      # FIXME: import the Mix deps into Nix by running `mix2nix > deps.nix` from a dev shell
-      # mixNixDeps = import ./deps.nix {
-      #   lib = pkgs.lib;
-      #   beamPackages = pkgs.beamPackages;
-      # };
+      # FIXME: import the Mix deps into Nix by running `mix2nix > deps.nix` from a dev shell,
+      # then replace the dummy below with:
+      #   mixNixDeps = import ./deps.nix {
+      #     lib = pkgs.lib;
+      #     beamPackages = pkgs.beamPackages;
+      #   };
+      mixNixDeps = {};
 
       # Build the rust package
       my-rust-pkg = pkgs.rustPlatform.buildRustPackage {
