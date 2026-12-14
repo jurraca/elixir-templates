@@ -11,14 +11,14 @@
     nixpkgs,
     rust-overlay,
   }: let
-    overlay = final: prev: rec {
-      beamPackages = prev.beamMinimal29Packages;
-      elixir = beamPackages.elixir_1_20;
-      erlang = beamPackages.erlang;
-      hex = beamPackages.hex;
+    overlay = final: prev: {
+      beamPackages = prev.beamMinimal29Packages.overrideScope (self: super: {
+        elixir = super.elixir_1_20;
+      });
+      inherit (final.beamPackages) elixir erlang hex;
       mix2nix = prev.mix2nix.overrideAttrs {
-        nativeBuildInputs = [final.elixir];
-        buildInputs = [final.erlang];
+        nativeBuildInputs = [ final.elixir ];
+        buildInputs = [ final.erlang ];
       };
     };
 
