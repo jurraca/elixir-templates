@@ -6,7 +6,7 @@ These flakes provide a development shell and a build recipe for Mix projects und
 
 The goal is to give developers a standard template for managing their Mix projects with Nix, and reduce the cost of maintaining build instructions for every platform for your projects.
 
-Currently defaults to: 
+Currently defaults to:
 - Nixpkgs 26.11
 - OTP 29
 - Elixir 1.20
@@ -57,15 +57,29 @@ The rest is probably optional:
 - if attempting to build a Rust package, you'll need to fetch the cargo hash and update it
 - specify the Erlang/OTP version or Elixir version you want to use
 
-## mix2nix vs deps_nix
+## Managing Mix dependencies: mix2nix vs deps_nix vs fetchMixDeps
 
-These templates include the `mix2nix` tool, which transforms `mix.lock` into Nix derivations. `FIXME`s regarding its usage are indicated in the templates.
+The templates default to [mix2nix](https://github.com/beardedeagle/mix2nix), a binary tool that transforms your `mix.lock` into a `deps.nix` file with one Nix derivation per dependency. There are two alternatives worth knowing about, each with a genuinely different workflow:
 
-An alternate tool worth considering is [deps_nix](https://github.com/code-supply/deps_nix). It is an Elixir library, and must be added to your `mix.exs`.
-It can handle git and path dependencies, which `mix2nix` cannot. The `mix deps.nix` command can be added to mix aliases to seamlessly sync Nix dependencies
-when you fetch with `mix deps.get`, for example.
+**[deps_nix](https://github.com/code-supply/deps_nix)** — an Elixir library you add to your `mix.exs`, with a `mix deps.nix` task that generates the same kind of `deps.nix` output. Compared to mix2nix:
 
-We default to `mix2nix` in the templates because it's a binary and easier to provide boilerplate for, but `deps_nix` is the more complete tool and usually a better choice.
+- Actively maintained (mix2nix is not)
+- Handles git and path dependencies, which mix2nix cannot
+- Can be hooked into `mix deps.get` aliases, so `deps.nix` regenerates automatically when you fetch deps
+- Requires editing your `mix.exs` and adding a library dependency
+
+**`fetchMixDeps`** — built into nixpkgs (`beamPackages.fetchMixDeps`); no tool at all. It runs `mix deps.get` against your `mix.lock` inside a single sandboxed, hash-verified derivation. Compared to the generated-`deps.nix` approach:
+
+- Maintained by nixpkgs; no extra tool, no committed generated file
+- Handles git dependencies
+- One hash for the whole dependency set: every time your deps change, the next `nix build` fails with a hash mismatch and you must paste the new `got:` value into `flake.nix`. On a project with frequent dep updates, this round trip becomes the annoying part of your workflow.
+- No per-dependency overrides or patches; the dep set is opaque; updating one dep re-fetches everything.
+
+With mix2nix/deps_nix, the per-dependency hashes come from `mix.lock` itself, which Mix already maintains — so dep updates never require touching a hash in the flake. That's the main reason a generated `deps.nix` is preferred for actively developed projects, despite the extra tooling.
+
+**Recommendation**: start with mix2nix (what the templates ship). If it chokes on a git or path dependency — or you want automatic regeneration — switch to deps_nix. Use `fetchMixDeps` only for small or rarely-updated dependency sets, where its zero-tooling simplicity outweighs the hash-update chore.
+
+If you do switch to `fetchMixDeps`, pass its output via `mixFodDeps` (for `mixRelease`) or as a `beamDeps` entry (for `buildMix`).
 
 ## Motivation
 
