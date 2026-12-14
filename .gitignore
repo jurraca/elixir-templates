@@ -1,0 +1,5 @@
+result
+result-*
+.nix-mix/
+.nix-hex/
+flake.lock
