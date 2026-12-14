@@ -53,7 +53,7 @@
         # A hash that ensures we're getting the right src.
         # Get this hash by running `nix hash path native/my-rust-src`
         # Nix will attempt to verify this when building and tell you the hash it got vs what it expected
-        # cargoHash = "";
+        cargoHash = "";
       };
     in rec {
       default = pkgs.beamPackages.mixRelease {
