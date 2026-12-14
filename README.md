@@ -7,10 +7,11 @@ These flakes provide a development shell and a build recipe for Mix projects und
 The goal is to give developers a standard template for managing their Mix projects with Nix, and reduce the cost of maintaining build instructions for every platform for your projects.
 
 Currently defaults to: 
-- Nixpkgs 26.05
+- Nixpkgs 26.11
 - OTP 29
 - Elixir 1.20
 
+The templates pin the nixpkgs release branch (`nixos-26.11`) but do not ship a `flake.lock`, so your project resolves its own nixpkgs revision when you first run `nix` in it. Run `nix flake update` to move to a newer revision later.
 **Status**: Beta. Only tested on `x86_64-linux`. Shells probably work for all architectures.
 
 ## Requirements
